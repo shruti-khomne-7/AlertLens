@@ -4,4 +4,7 @@
 !.env.example
 dist/
 coverage/
+test-results/
+playwright-report/
+.code0/
 *.log
