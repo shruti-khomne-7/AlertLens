@@ -75,6 +75,26 @@ afterAll(async () => {
   await mongo?.stop();
 });
 
+it('revokes a production session on logout', async () => {
+  const previousMode = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'production';
+  try {
+    const response = await login();
+    expect(response.status).toBe(200);
+    const header = response.headers['set-cookie'][0];
+    expect(['HttpOnly', 'Secure', 'SameSite=Strict', 'Path=/'].every((flag) => header.includes(flag))).toBe(true);
+    const cookie = header.split(';')[0];
+    expect((await request(app).get('/api/auth/me').set('Cookie', cookie)).status).toBe(200);
+    const logout = await request(app).post('/api/auth/logout').set('Cookie', cookie);
+    expect(logout.status).toBe(204);
+    expect(logout.headers['set-cookie'][0].includes('Secure')).toBe(true);
+    expect((await request(app).get('/api/auth/me').set('Cookie', cookie)).status).toBe(401);
+  } finally {
+    if (previousMode === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousMode;
+  }
+});
+
 describe('persisted alert and incident workflows', () => {
   it('deduplicates retries, counts occurrences once per delivery, and creates one incident', async () => {
     const first = await postAlert();

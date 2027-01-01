@@ -11,6 +11,8 @@ import incidentRoutes from './routes/incident.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
 
 const app = express();
+// Render terminates TLS at its ingress. Trust the immediate proxy only.
+if (process.env.RENDER === 'true') app.set('trust proxy', 1);
 const clientBuildPath = fileURLToPath(new URL('../../client/dist', import.meta.url));
 
 app.use(express.json({ limit: '256kb' }));

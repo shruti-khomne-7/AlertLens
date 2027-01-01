@@ -1,11 +1,11 @@
 import { authenticate, createUser, listUsers, revokeSession } from '../services/auth.service.js';
 import { readSessionToken } from '../middleware/authentication.js';
 
-const cookieOptions = () => [
+const cookieOptions = (maxAge = 12 * 60 * 60) => [
   'Path=/',
   'HttpOnly',
   'SameSite=Strict',
-  `Max-Age=${12 * 60 * 60}`,
+  `Max-Age=${maxAge}`,
   ...(process.env.NODE_ENV === 'production' ? ['Secure'] : []),
 ].join('; ');
 
@@ -22,7 +22,7 @@ export async function login(request, response) {
 
 export async function logout(request, response) {
   await revokeSession(readSessionToken(request));
-  response.setHeader('Set-Cookie', 'alertlens_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0');
+  response.setHeader('Set-Cookie', `alertlens_session=; ${cookieOptions(0)}`);
   response.status(204).end();
 }
 
