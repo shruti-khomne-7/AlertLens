@@ -8,6 +8,7 @@ const envSchema = z.object({
   BOOTSTRAP_ADMIN_PASSWORD: z.string().min(12).optional(),
   INGESTION_API_KEY: z.string().min(32).optional(),
   DEPLOYMENT_LOOKBACK_MINUTES: z.coerce.number().int().min(1).max(1440).default(60),
+  ASSESSMENT_DEMO: z.enum(['true', 'false']).default('false'),
 }).superRefine((env, context) => {
   if (Boolean(env.BOOTSTRAP_ADMIN_EMAIL) !== Boolean(env.BOOTSTRAP_ADMIN_PASSWORD)) {
     context.addIssue({

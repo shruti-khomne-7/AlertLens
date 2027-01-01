@@ -58,7 +58,7 @@ export async function associateDeploymentWithIncidents(deployment, session) {
   return events;
 }
 
-export async function ingestDeployment(input) {
+export async function ingestDeployment(input, session) {
   const deployedAt = input.deployedAt;
   const identity = { source: input.source, externalId: input.externalId };
   const update = {
@@ -70,15 +70,15 @@ export async function ingestDeployment(input) {
   };
   let inserted;
   try {
-    const result = await Deployment.updateOne(identity, update, { upsert: true });
+    const result = await Deployment.updateOne(identity, update, { upsert: true, session });
     inserted = result.upsertedCount === 1;
   } catch (error) {
-    if (error.code !== 11000) throw error;
+    if (session || error.code !== 11000) throw error;
     inserted = false;
   }
-  const deployment = await Deployment.findOne(identity);
+  const deployment = await Deployment.findOne(identity).session(session ?? null);
   if (!deployment) throw new Error('Deployment persistence returned no matching record');
-  const events = await associateDeploymentWithIncidents(deployment);
+  const events = await associateDeploymentWithIncidents(deployment, session);
   return { deployment, inserted, associatedIncidentCount: events.length };
 }
 

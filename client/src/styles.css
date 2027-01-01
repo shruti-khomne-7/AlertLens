@@ -196,6 +196,18 @@ tbody tr:hover { background: #fbfbff; }
 .button:disabled { cursor: wait; opacity: .7; }
 .button-wide { width: 100%; margin-top: 13px; }
 .login-note { margin: 20px 0 0; color: #8a95a7; font-size: 11px; text-align: center; }
+.demo-login { display: grid; gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.demo-login h2 { margin: 0; font-size: 16px; }
+.login-card .demo-login .muted { margin: 0; }
+.demo-credential { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+.demo-credential code { overflow-wrap: anywhere; font-size: 12px; }
+.demo-login .button { justify-self: start; }
+.demo-feedback { margin: 0; font-size: 13px; }
+.demo-feedback:empty, .demo-panel [role="status"]:empty { margin: 0; padding: 0; }
+.demo-panel .panel-heading { flex-wrap: wrap; border-bottom: 0; }
+.demo-panel .muted { margin: 6px 0 0; }
+.demo-panel button[aria-disabled="true"] { opacity: .65; cursor: wait; }
+.demo-panel [role="status"], .demo-panel [role="alert"] { margin: 0 20px; padding-bottom: 14px; }
 .alert-message { padding: 10px 12px; border: 1px solid #f1c8cc; border-radius: 7px; color: #9f3542; background: #fff5f5; font-size: 12px; }
 .loading-screen { display: grid; min-height: 100vh; place-items: center; color: var(--muted); font-size: 13px; }
 button:focus-visible, a:focus-visible { outline: 3px solid #8276ec; outline-offset: 3px; }

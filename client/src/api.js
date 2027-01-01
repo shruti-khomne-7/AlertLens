@@ -34,6 +34,8 @@ const json = (method, body) => ({ method, body: JSON.stringify(body) });
 export const api = {
   session: () => apiRequest('/api/auth/me'),
   summary: () => apiRequest('/api/dashboard/summary'),
+  demoAccess: () => apiRequest('/api/assessment-demo/access'),
+  generateDemoIncident: () => apiRequest('/api/assessment-demo/incident', json('POST', {})),
   login: (email, password) => apiRequest('/api/auth/login', json('POST', { email, password })),
   logout: () => apiRequest('/api/auth/logout', { method: 'POST' }),
   users: () => apiRequest('/api/auth/users'),

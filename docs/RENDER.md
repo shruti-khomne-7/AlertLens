@@ -19,6 +19,7 @@ Set these variables in the Render service's Environment settings.
 | `BOOTSTRAP_ADMIN_PASSWORD` | Optional, at least 12 characters, set together with the email |
 | `INGESTION_API_KEY` | Optional, at least 32 characters. Required to use authenticated ingestion. |
 | `DEPLOYMENT_LOOKBACK_MINUTES` | Optional integer from 1 to 1440, defaults to 60 |
+| `ASSESSMENT_DEMO` | Set to `true` on the assessment service. Defaults to `false`. |
 
 The frontend is built into the image and served by Express. Browser API requests use relative `/api` paths on the same origin. Render provides an HTTPS service URL.
 
@@ -30,7 +31,11 @@ Production cookies use `HttpOnly`, `Secure`, `SameSite=Strict` and `Path=/`. Ren
 
 ## Demonstration
 
-Use a dedicated demonstration database and follow the **Demo data** instructions in the README to prepare synthetic fixtures. Keep that database separate from production. Once you have manually deployed the service, open its HTTPS URL and sign in with an authorized demonstration account. Show the dashboard, alerts and incident views. Visit `/api/health` to check readiness.
+Provision a fresh Atlas database named `alertlens_assessment` and a database user scoped to it. On the assessment service, set `MONGODB_URI` to that database explicitly in the URI path, then set `ASSESSMENT_DEMO=true`. The app refuses to start in assessment mode against a differently named database. Keep real operational data out of this database and service. Leave `INGESTION_API_KEY` unset unless you need external ingestion for a separate exercise.
+
+When the assessment service starts against the dedicated database, it provisions a dedicated public viewer account. The sign-in page displays that account's credentials only while assessment mode is enabled and the isolated database is connected; the README intentionally does not publish credentials. The viewer can read the synthetic workspace and run one fixed scenario through the dashboard. Subsequent clicks reopen the persisted incident. The browser never receives the ingestion API key, and ordinary viewers and administrators cannot call the assessment generation endpoint. Bootstrap administrator credentials are optional and must use a separate identity.
+
+After deploying, check `/api/health`, open the HTTPS home page, sign in with the displayed demo credentials, and generate the incident. Confirm two distinct alerts, one repeated delivery, a deployment marked as a possible contributor, and incident timeline entries. Sign out when finished.
 
 Render references
 

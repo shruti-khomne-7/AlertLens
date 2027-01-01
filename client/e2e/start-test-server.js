@@ -7,16 +7,17 @@ const replicaSet = await MongoMemoryReplSet.create({
 });
 
 Object.assign(process.env, {
-  MONGODB_URI: replicaSet.getUri(),
+  MONGODB_URI: replicaSet.getUri('alertlens_assessment'),
   PORT: process.env.E2E_SERVER_PORT ?? '5001',
   NODE_ENV: 'test',
   BOOTSTRAP_ADMIN_EMAIL: 'admin@example.test',
   BOOTSTRAP_ADMIN_PASSWORD: 'playwright-test-password-is-long-enough',
   INGESTION_API_KEY: 'playwright-ingestion-key-with-more-than-thirty-two-characters',
   DEPLOYMENT_LOOKBACK_MINUTES: '60',
+  ASSESSMENT_DEMO: 'true',
 });
 
-const [{ default: app }, { default: env }, { default: connectToDatabase }, { bootstrapAdmin }] =
+const [{ default: app }, { default: env }, { default: connectToDatabase }, { bootstrapAdmin, bootstrapDemoViewer }] =
   await Promise.all([
     import('../../server/src/app.js'),
     import('../../server/src/config/env.js'),
@@ -26,6 +27,7 @@ const [{ default: app }, { default: env }, { default: connectToDatabase }, { boo
 
 await connectToDatabase(env.MONGODB_URI);
 await bootstrapAdmin(env.BOOTSTRAP_ADMIN_EMAIL, env.BOOTSTRAP_ADMIN_PASSWORD);
+await bootstrapDemoViewer();
 
 const server = createServer(app);
 await new Promise((resolve, reject) => {

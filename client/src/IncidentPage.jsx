@@ -10,7 +10,7 @@ const transitionMap = {
   resolved: [],
 };
 
-function IncidentDetails({ incidentId, onClose }) {
+export function IncidentDetails({ incidentId, onClose }) {
   const dialogRef = useRef(null);
   const { user } = useAuth();
   const [detail, setDetail] = useState(null);
@@ -76,7 +76,8 @@ function IncidentDetails({ incidentId, onClose }) {
 
   return (
     <div className="drawer-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section ref={dialogRef} tabIndex="-1" className="details-drawer incident-drawer" role="dialog" aria-modal="true" aria-labelledby="incident-details-title">
+      <section ref={dialogRef} tabIndex="-1" className="details-drawer incident-drawer" role="dialog" aria-modal="true"
+        aria-labelledby={detail ? 'incident-details-title' : undefined} aria-label={detail ? undefined : 'Incident details'}>
         <button className="icon-button drawer-close" onClick={onClose} aria-label="Close incident details">×</button>
         {error && <p className="alert-message" role="alert">{error}</p>}
         {!detail ? error

@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ['admin', 'responder', 'viewer'], default: 'viewer', required: true },
     disabledAt: { type: Date, default: null },
+    assessmentDemo: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

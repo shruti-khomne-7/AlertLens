@@ -9,6 +9,7 @@ import alertRoutes from './routes/alert.routes.js';
 import deploymentRoutes from './routes/deployment.routes.js';
 import incidentRoutes from './routes/incident.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
+import assessmentDemoRoutes from './routes/assessment-demo.routes.js';
 
 const app = express();
 // Render terminates TLS at its ingress. Trust the immediate proxy only.
@@ -26,6 +27,7 @@ app.use('/api/alerts', alertRoutes);
 app.use('/api/deployments', deploymentRoutes);
 app.use('/api/incidents', incidentRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/assessment-demo', assessmentDemoRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 

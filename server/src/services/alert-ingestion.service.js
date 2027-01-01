@@ -60,7 +60,7 @@ function normalizeAlert(input, headerIdempotencyKey) {
   };
 }
 
-export async function ingestAlert(input, headerIdempotencyKey) {
+export async function ingestAlert(input, headerIdempotencyKey, session) {
   const normalized = normalizeAlert(input, headerIdempotencyKey);
   const filter = { source: normalized.source, idempotencyKey: normalized.idempotencyKey };
   const { lastSeenAt, status, ...insertFields } = normalized;
@@ -72,17 +72,17 @@ export async function ingestAlert(input, headerIdempotencyKey) {
   let inserted = false;
 
   try {
-    const result = await Alert.updateOne(filter, update, { upsert: true });
+    const result = await Alert.updateOne(filter, update, { upsert: true, session });
     inserted = result.upsertedCount === 1;
   } catch (error) {
-    if (error.code !== 11000) throw error;
+    if (session || error.code !== 11000) throw error;
     await Alert.updateOne(filter, {
       $set: { lastSeenAt: normalized.lastSeenAt, status: normalized.status },
       $inc: { occurrenceCount: 1 },
     });
   }
 
-  const alert = await Alert.findOne(filter).select('-rawPayload');
+  const alert = await Alert.findOne(filter).session(session ?? null).select('-rawPayload');
   if (!alert) throw new Error('Alert persistence returned no matching record');
   return { alert, inserted };
 }

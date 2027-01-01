@@ -71,7 +71,8 @@ async function correlateInTransaction(alertId, session) {
   return incident;
 }
 
-export async function correlateAlert(alertId) {
+export async function correlateAlert(alertId, transaction) {
+  if (transaction) return correlateInTransaction(alertId, transaction);
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const session = await mongoose.startSession();
     try {

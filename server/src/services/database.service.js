@@ -13,8 +13,12 @@ const connectionStates = {
   3: 'disconnecting',
 };
 
-export default async function connectToDatabase(uri) {
-  await mongoose.connect(uri);
+export default async function connectToDatabase(uri, { requiredDatabase } = {}) {
+  await mongoose.connect(uri, requiredDatabase ? { autoCreate: false, autoIndex: false } : {});
+  if (requiredDatabase && mongoose.connection.name !== requiredDatabase) {
+    await mongoose.disconnect();
+    throw new Error(`Assessment demo requires the dedicated MongoDB database "${requiredDatabase}".`);
+  }
   await Promise.all([
     User.createIndexes(),
     Session.createIndexes(),

@@ -2,6 +2,7 @@ import { createHash, randomBytes, scrypt as scryptCallback, timingSafeEqual } fr
 import { promisify } from 'node:util';
 import User from '../models/user.model.js';
 import Session from '../models/session.model.js';
+import { demoCredentials, isAssessmentDemoEnabled } from '../config/assessment-demo.js';
 
 const scrypt = promisify(scryptCallback);
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12;
@@ -48,11 +49,31 @@ export async function bootstrapAdmin(email, password) {
   }
 }
 
+export async function bootstrapDemoViewer() {
+  if (!isAssessmentDemoEnabled()) throw new Error('Assessment mode requires the dedicated database.');
+  const { email, password } = demoCredentials;
+  const passwordHash = await hashPassword(password);
+  const viewer = await User.findOneAndUpdate(
+    { email },
+    { $setOnInsert: { email, displayName: 'Assessment Judge', role: 'viewer', assessmentDemo: true, passwordHash } },
+    { upsert: true, returnDocument: 'after' },
+  ).select('+passwordHash');
+  if (!viewer.assessmentDemo || viewer.role !== 'viewer' || viewer.disabledAt
+    || !await verifyPassword(password, viewer.passwordHash)) {
+    throw new Error('The reserved assessment account is unavailable.');
+  }
+}
+
+function canSignIn(user) {
+  return user && !user.disabledAt
+    && (!user.assessmentDemo || (user.role === 'viewer' && isAssessmentDemoEnabled()));
+}
+
 export async function authenticate(email, password) {
   const user = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash');
   const fallbackHash = 'AAAAAAAAAAAAAAAAAAAAAA:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
   const valid = await verifyPassword(password, user?.passwordHash ?? fallbackHash);
-  if (!user || !valid || user.disabledAt) return null;
+  if (!valid || !canSignIn(user)) return null;
 
   const token = randomBytes(32).toString('base64url');
   await Session.create({
@@ -69,7 +90,7 @@ export async function findSessionUser(token) {
     tokenHash: hashToken(token),
     expiresAt: { $gt: new Date() },
   }).populate('userId');
-  if (!session?.userId || session.userId.disabledAt) return null;
+  if (!canSignIn(session?.userId)) return null;
   return publicUser(session.userId);
 }
 
@@ -101,5 +122,6 @@ export function publicUser(user) {
     email: user.email,
     displayName: user.displayName,
     role: user.role,
+    ...(user.assessmentDemo ? { assessmentDemo: true } : {}),
   };
 }

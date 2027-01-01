@@ -9,6 +9,12 @@ notes, and status changes.
 
 > Assessment project for the Frigga Cloud Software Developer Intern role.
 
+## Live demo
+
+Open the [live AlertLens website](https://alertlens-yp14.onrender.com). When the dedicated assessment demo is enabled and its isolated database is connected, the sign-in page displays the public viewer credentials with copy buttons. If demo access is not configured, the page explains that provisioning is pending; no administrator credentials are published here.
+
+Sign in, then choose **Generate demo incident** on the Overview. Inspect the related alerts, the repeated delivery count, and the recent deployment in the incident timeline. The scenario contains synthetic data and is shared across judge sessions. See the [Render guide](docs/RENDER.md) for setup.
+
 ## What it does
 
 - Accepts validated provider-neutral alert and deployment events.

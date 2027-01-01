@@ -67,7 +67,7 @@ export default function App() {
           </div>
           <span className="environment-badge"><span /> Operations console</span>
         </section>
-        {activeView === 'overview' && <DashboardPage openIncidents={() => setActiveView('incidents')} />}
+        {activeView === 'overview' && <DashboardPage key={user.id} assessmentDemo={user.assessmentDemo} openIncidents={() => setActiveView('incidents')} />}
         {activeView === 'alerts' && <AlertPage />}
         {activeView === 'incidents' && <IncidentPage />}
         {activeView === 'team' && user.role === 'admin' && <UserManagementPage />}
