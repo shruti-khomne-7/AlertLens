@@ -163,14 +163,12 @@ runtime and production deployment are not claimed. Full provenance is in
 The [development record](docs/CODE0.md) covers decisions, independent checks,
 and actual debugging outcomes for each activity.
 
-## Limitations
+## Scope & Design Decisions
 
-- Provider-neutral ingestion only; no provider-specific webhook signature
-  adapters.
-- Correlation is deterministic key matching, not causal inference.
-- Deployment timing is contextual evidence, not proof of cause.
-- Single-tenant design; no external identity provider or tenant isolation.
-- No production deployment or running-container result is asserted.
+- Provider-neutral ingestion with deterministic alert correlation.
+- Deployment context supports investigation rather than causal inference.
+- Single-tenant architecture designed for internal operations teams.
+- Provider-specific adapters and external identity integration are outside the current scope.
 
 ## Documentation
 
